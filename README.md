@@ -153,8 +153,8 @@ Two arithmetic notes on the original, recovered from its own confusion matrices
 ## Reproducing
 
 ```bash
-conda create -n seriea python=3.12 -y && conda activate seriea
-pip install -e ".[dev]"
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install -e ".[dev]" pyarrow brotli   # pyarrow: parquet in scripts/
 
 python -c "from seriea.data.download import download_all; download_all()"
 python scripts/tune_decay.py          # ~10 min: decay selection on validation
