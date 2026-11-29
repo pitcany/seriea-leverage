@@ -63,7 +63,7 @@ leverage}, the change in a club's probability of achieving a season objective
 between winning and losing a given fixture, give conditions under which it can
 be estimated by post-hoc conditioning on a single simulation, and compute it
 for ACF Fiorentina. The ordering inverts intuition: an away fixture against a
-relegation rival carried $2.3\times$ the leverage of hosting the eventual
+relegation rival carried $2.25\times$ the leverage of hosting the eventual
 champions.
 
 The paper also documents and corrects specific errors in an earlier study of
@@ -434,7 +434,7 @@ better; the interval is a percentile bootstrap on the mean.}
 Model & RPS & 95\% CI & Log loss & Brier & Accuracy \\
 \midrule
 Market (Shin de-vigged)     & \textbf{0.1905} & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.8\% \\
-Market $+$ model pool       & 0.1905 & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.9\% \\
+Market $+$ model pool       & 0.1905 & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.8\% \\
 Dixon--Coles (calibrated)   & 0.1972 & [0.1921, 0.2024] & 0.9858 & 0.5862 & 53.4\% \\
 Shots on target             & 0.2001 & [0.1959, 0.2042] & 0.9959 & ---    & 52.9\% \\
 Base rate (walk-forward)    & 0.2318 & [0.2292, 0.2344] & 1.0846 & 0.6574 & 40.6\% \\
@@ -505,6 +505,26 @@ the test period alike. The argument minimum is $w = 0$ in both cases. The
 result is not an artefact of the fitting procedure, and it does not depend on
 the validation/test split---even an analyst who improperly fitted the weight on
 the test data would obtain zero.
+
+The interval $[0,1]$ is the admissible range for a pool: outside it the
+combination is no longer a mixture of two opinions. A sceptical reader may
+nonetheless ask whether the unconstrained minimum lies below zero, which would
+say something stronger than that the model is uninformative---that it is
+anti-informative given the price. Extending the profile to $w \in [-1,1]$, the
+validation minimum is interior, at $\hat w = -0.225$, with the loss rising
+again for weights more negative than that. Freezing that weight and carrying it
+to the test period improves mean log loss by $0.00062$ ($95\%$ CI
+$[-0.00105, 0.00231]$) and mean RPS by $0.00021$ ($95\%$ CI
+$[-0.00029, 0.00071]$). Both intervals contain zero, so the tilt is not a
+reliable out-of-sample improvement.
+
+We read the sign rather than the magnitude. A negative weight divides the
+market forecast by the structural one, which sharpens it, and
+Section~\ref{sec:calibration} shows the structural model to be the flatter of
+the two. The unconstrained optimum is therefore acting as a temperature
+correction on the price, not as a channel through which the model contributes
+information.
+
 
 \begin{figure}[t]
 \centering
@@ -689,7 +709,7 @@ expected in both branches and therefore already priced into the season
 distribution. Losing at home to Inter---the eventual champions, and the
 season's marquee fixture---costs $3.3$ percentage points of survival
 probability; losing away at Lecce costs $7.3$. The away fixture carries
-$2.3\times$ the leverage of the home one, a gap of approximately eight Monte
+$2.25\times$ the leverage of the home one, a gap of approximately eight Monte
 Carlo standard errors, so the ordering is not simulation noise.
 
 This is a rotation and load-management statement expressed in probability: the
@@ -779,6 +799,21 @@ asserted nothing: one passed against a deliberately leaky harness, the other
 verified only that probabilities summed to one. We mention this because the
 negative result reported here is of a kind that a coding error can easily
 manufacture, and readers are entitled to know what was done to exclude that.
+
+\textbf{Platform sensitivity.} The figures reported here reproduce exactly on
+the machine that generated them: two independent runs of the full pipeline
+agree bit for bit. They do not reproduce exactly across machines. No random
+seed enters the fit---the likelihood is optimised by L-BFGS-B from a
+deterministic starting point with finite-difference gradients---so the only
+source of variation is floating-point reduction order, which differs between
+linear-algebra builds. Rerunning on different hardware moved the converged
+parameters in the fifth decimal, which propagated to the calibration
+temperature ($0.99011$ against $0.99009$) and, on the test period, flipped one
+match of $2{,}660$ from incorrect to correct. Every figure in
+Tables~\ref{tab:main}, \ref{tab:seasons}, \ref{tab:pool} and
+\ref{tab:leverage} survives at the precision printed; two expected-calibration
+entries in Table~\ref{tab:calib} move by $0.0003$. A reader reproducing the
+pipeline should expect agreement to three decimal places rather than exactly.
 
 Code, data pipeline and figures: \url{https://github.com/pitcany/seriea-leverage}.
 

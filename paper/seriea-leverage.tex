@@ -47,7 +47,7 @@ forecast but what is built on a calibrated one. We define \emph{match
 leverage}---the change in a club's probability of achieving its season objective
 between winning and losing a given fixture---and compute it for ACF Fiorentina
 from 1 March 2026. The ordering inverts intuition: an away fixture against a
-relegation rival carried $2.3\times$ the leverage of hosting the eventual
+relegation rival carried $2.25\times$ the leverage of hosting the eventual
 champions.
 \end{abstract}
 
@@ -254,7 +254,7 @@ one as it is externally Bayesian and operates naturally on log-odds.
 Model & RPS & 95\% CI & Log loss & Brier & Accuracy \\
 \midrule
 Market (Shin de-vigged)      & \textbf{0.1905} & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.8\% \\
-Market $+$ model pool        & 0.1905 & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.9\% \\
+Market $+$ model pool        & 0.1905 & [0.1856, 0.1957] & 0.9620 & 0.5717 & 54.8\% \\
 Dixon--Coles (calibrated)    & 0.1972 & [0.1921, 0.2024] & 0.9858 & 0.5862 & 53.4\% \\
 Shots on target              & 0.2001 & [0.1959, 0.2042] & 0.9959 & --- & 52.9\% \\
 Base rate                    & 0.2318 & [0.2292, 0.2344] & 1.0846 & 0.6574 & 40.6\% \\
@@ -282,6 +282,14 @@ structural model in a logarithmic pool with the market is $0.000$. This is not a
 small weight but a boundary solution: log loss increases monotonically as any
 weight is transferred onto the model, on the validation period and---were one to
 cheat and fit it there---on the test period also.
+
+Widening the scan to negative weights, which fall outside the admissible range
+for a pool, the validation minimum is interior at $\hat w = -0.225$; carried to
+the test period it improves log loss by $0.00062$ ($95\%$ CI
+$[-0.00105, 0.00231]$) and RPS by $0.00021$ ($95\%$ CI $[-0.00029, 0.00071]$),
+both intervals containing zero. A negative weight divides the market forecast
+by the flatter structural one and so sharpens it, which is a temperature
+correction on the price rather than a contribution of information.
 
 \begin{table}[t]
 \centering
@@ -374,7 +382,7 @@ those against the leading clubs move it least, because the model already expects
 defeat in both branches and has priced it. Losing at home to Inter---the
 eventual champions, and by any measure the season's marquee fixture---costs
 Fiorentina $3.3$ percentage points of survival probability. Losing away at Lecce
-costs $7.3$. The away fixture carries $2.3\times$ the leverage of the home one,
+costs $7.3$. The away fixture carries $2.25\times$ the leverage of the home one,
 and the gap is approximately eight Monte Carlo standard errors wide, so the
 ordering is not simulation noise.
 
@@ -425,6 +433,13 @@ confirmed the absence of look-ahead bias by positive control and identified four
 defects, all corrected before the results reported here were generated. Two of
 the corrected defects were tests that asserted nothing: one passed against a
 deliberately leaky harness, the other checked only that probabilities summed to
+Results reproduce exactly on the machine that generated them---two independent
+runs agree bit for bit---but not across machines. No random seed enters the
+fit, so the only source of variation is floating-point reduction order; on
+different hardware the converged parameters move in the fifth decimal, which
+shifts two expected-calibration entries by $0.0003$ and flips one match of
+$2{,}660$. Expect agreement to three decimal places rather than exactly.
+
 one. Code and data pipeline: \url{https://github.com/pitcany/seriea-leverage}.
 
 \begin{thebibliography}{9}
